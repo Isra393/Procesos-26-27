@@ -170,6 +170,7 @@ const selectorPlataformas = crearSelectorPlataformas(document.getElementById("pa
   estaOcupado: () => ocupado,
   alCaducar: () => volverAlAccesoPorSesion(),
   alGuardar: () => {
+    cancelarSugerencia("Has cambiado tus plataformas. Vuelve a pedir una sugerencia.");
     panelRecomendaciones.descartarRecomendaciones(
       "Has cambiado tus plataformas. Vuelve a pedir recomendaciones."
     );
@@ -896,6 +897,26 @@ async function cargarDetalle(id) {
   }
 }
 
+// La acción más reciente manda: una sugerencia que aún no ha llegado deja de interesar.
+function cancelarSugerencia(aviso = "") {
+  if (!cargandoSugerencia) return;
+  solicitudSugerencia += 1;
+  cargandoSugerencia = false;
+  estadoSugerencia.textContent = aviso;
+  actualizarControlesCatalogo();
+}
+
+// Lo mismo al revés: vuelven los resultados que había antes de la búsqueda sin terminar.
+function cancelarBusqueda() {
+  if (!cargandoBusqueda) return;
+  estadoCatalogoUI.descartarBusquedaPendiente();
+  cargandoBusqueda = false;
+  reintentoBusqueda = null;
+  estadoCatalogo.textContent = "";
+  if (estadoCatalogoUI.busqueda) renderizarResultados();
+  actualizarControlesCatalogo();
+}
+
 function abrirDetalle(pelicula, boton) {
   if (ocupado || !usuarioActual) return;
 
@@ -904,6 +925,8 @@ function abrirDetalle(pelicula, boton) {
     return;
   }
 
+  cancelarSugerencia();
+  cancelarBusqueda();
   focoDetalle = boton ?? null;
   resultados.hidden = true;
   detallePelicula.hidden = false;
@@ -912,6 +935,7 @@ function abrirDetalle(pelicula, boton) {
 }
 
 function cerrarDetalle({ restaurarFoco = true } = {}) {
+  cancelarSugerencia();
   estadoCatalogoUI.cerrarDetalle();
   cargandoDetalle = false;
   detallePendiente = null;
@@ -998,6 +1022,7 @@ async function pedirSugerencia({ otra = false } = {}) {
     filtros = lectura.filtros;
   }
 
+  cancelarBusqueda();
   const solicitud = ++solicitudSugerencia;
   cargandoSugerencia = true;
   estadoSugerencia.textContent = "Buscando una película para hoy...";

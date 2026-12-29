@@ -68,15 +68,14 @@ base de datos.
   se cerró sin integrar el 9 de diciembre de 2026. No se afirma la integración de
   listas ni que la migración 007 esté aplicada: no existe 007 en esta rama.
 - **Sugerencia aleatoria de película (#30):** el [PR #30](https://github.com/chemaa14/Procesos-26-27/pull/30)
-  sigue abierto, con revisión formal `CHANGES_REQUESTED` el 9 de diciembre de 2026
-  y CI en `action_required`. La propia issue #29 sigue abierta. No es una función
-  disponible ni una recomendación personalizada.
+  se integra en el Sprint 4, una vez corregidos los cambios pedidos en la revisión
+  del 9 de diciembre de 2026. No es una recomendación personalizada.
 
-### Sprint 4 (en curso, sin integrar)
+### Sprint 4 (en curso)
 
 - **S2-03 y S2-04:** tres últimas películas vistas y hasta tres recomendaciones
-  explicadas, incluidas en las plataformas de la cuenta. Implementado en la rama
-  `sprint4/h2-recomendador` y probado en local. Reglas y estado en
+  explicadas, incluidas en las plataformas de la cuenta. Integrado mediante el
+  [PR #36](https://github.com/chemaa14/Procesos-26-27/pull/36). Reglas y estado en
   [docs/sprint4](docs/sprint4/README.md).
 
 ### Límites de alcance

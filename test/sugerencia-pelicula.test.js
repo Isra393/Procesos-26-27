@@ -190,6 +190,17 @@ test("sugerencia: sin resultados devuelve un mensaje en lugar de una película",
   assert.equal(resultado.mensaje, MENSAJE_SIN_RESULTADOS);
 });
 
+test("sugerencia: descarta solo las candidatas incompletas", async () => {
+  const { servicio } = crearEntorno({ paginas: { 1: pagina(1, [{ id: 1, title: " " }, null, pelicula(2)]) } });
+  assert.equal((await servicio.sugerir("usuario-1", {})).pelicula.id, 2);
+});
+
+test("sugerencia: el total anunciado no supera lo que entra en el sorteo", async () => {
+  const { servicio } = crearEntorno({
+    paginas: { 1: pagina(1, [pelicula(1)], { total_pages: 1250, total_results: 25000 }) }, azar: [0] });
+  assert.equal((await servicio.sugerir("usuario-1", {})).totalCandidatas, 10000);
+});
+
 test("sugerencia: rechaza respuestas de TMDB mal formadas", async () => {
   for (const respuesta of [
     null,

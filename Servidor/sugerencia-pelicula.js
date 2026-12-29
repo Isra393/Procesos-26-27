@@ -11,6 +11,7 @@ export const VALORACION_MINIMA = 1;
 export const VALORACION_MAXIMA = 9;
 // TMDB no devuelve más allá de la página 500 de /discover/movie.
 export const PAGINAS_MAXIMAS = 500;
+const PELICULAS_POR_PAGINA = 20;
 // Evita que una película con dos votos de 10 pase el filtro de valoración.
 export const VOTOS_MINIMOS_CON_VALORACION = 50;
 
@@ -123,6 +124,19 @@ function normalizarCandidata(pelicula) {
   };
 }
 
+// Una ficha incompleta de TMDB no invalida las demás de la página.
+function normalizarCandidatas(resultados) {
+  const peliculas = resultados.flatMap(pelicula => {
+    try {
+      return [normalizarCandidata(pelicula)];
+    } catch {
+      return [];
+    }
+  });
+  if (resultados.length && !peliculas.length) throw respuestaInvalida();
+  return peliculas;
+}
+
 function normalizarPagina(datos) {
   if (!datos || typeof datos !== "object" || Array.isArray(datos) ||
       !Number.isSafeInteger(datos.page) || datos.page < 1 ||
@@ -134,7 +148,7 @@ function normalizarPagina(datos) {
   return {
     totalPaginas: datos.total_pages,
     totalResultados: datos.total_results,
-    peliculas: datos.results.map(normalizarCandidata)
+    peliculas: normalizarCandidatas(datos.results)
   };
 }
 
@@ -206,6 +220,8 @@ export function crearServicioSugerencia(adaptador, preferencias, { azar = Math.r
       // Primero se elige una página al azar y luego una película de esa página,
       // para no limitar la sugerencia a las 20 más populares.
       const paginas = Math.min(primera.totalPaginas, PAGINAS_MAXIMAS);
+      // Solo se cuentan las que de verdad entran en el sorteo.
+      const totalCandidatas = Math.min(primera.totalResultados, paginas * PELICULAS_POR_PAGINA);
       const pagina = paginas > 1 ? 1 + indiceAleatorio(azar, paginas) : 1;
       let candidatas = primera.peliculas;
       if (pagina !== 1) {
@@ -219,12 +235,12 @@ export function crearServicioSugerencia(adaptador, preferencias, { azar = Math.r
       // Si la página elegida solo tenía la película que se quiere evitar,
       // se recurre a la primera página.
       if (!disponibles.length && pagina !== 1) disponibles = distintas(primera.peliculas);
-      if (!disponibles.length) return sinSugerencia(MENSAJE_SIN_ALTERNATIVA, primera.totalResultados);
+      if (!disponibles.length) return sinSugerencia(MENSAJE_SIN_ALTERNATIVA, totalCandidatas);
 
       return {
         region: REGION_SUGERENCIA,
         pelicula: disponibles[indiceAleatorio(azar, disponibles.length)],
-        totalCandidatas: primera.totalResultados,
+        totalCandidatas,
         mensaje: null
       };
     },
