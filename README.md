@@ -207,9 +207,9 @@ borrar el volumen local para actualizar el esquema.
 No existe la migración 007 en esta rama. Antes de desplegar código que use
 preferencias o recuperación hay que aplicar la 006 y la 008 en local y en Cloud
 SQL. En Cloud SQL, la 008 se aplicó antes del despliegue de la recuperación y el
-responsable del proyecto confirmó su funcionamiento. La 009 está pendiente en
-Cloud SQL y debe aplicarse antes de desplegar el recomendador: el servidor no
-arranca si falta la tabla.
+responsable del proyecto confirmó su funcionamiento. La 009 se aplicó en
+Cloud SQL, con sus permisos, el 29 de diciembre de 2026, antes de desplegar el
+recomendador: el servidor no arranca si falta la tabla.
 
 ## Variables de entorno
 

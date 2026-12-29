@@ -13,14 +13,26 @@ El hito 2 se adelanta al hito 1 a petición del alumno.
 
 | Elemento | Implementado en rama | Probado en local | PR | Integrado | Cloud SQL | Cloud Run |
 |---|---|---|---|---|---|---|
-| S2-03 Tres últimas películas vistas | Sí | Sí | Abierta | No | No | No |
-| S2-04 Tres recomendaciones personalizadas | Sí | Sí | Abierta | No | No | No |
+| S2-03 Tres últimas películas vistas | Sí | Sí | Abierta | No | 009 aplicada | No |
+| S2-04 Tres recomendaciones personalizadas | Sí | Sí | Abierta | No | 009 aplicada | No |
 
 Rama: `sprint4/h2-recomendador`, creada desde `main` (`a49889a`). La navegación por
 secciones (S4-01-T04), prevista en el mismo hito, no está hecha.
 
 - [S2-03 — Tres últimas películas vistas](S2-03-peliculas-recientes.md)
 - [S2-04 — Recomendador](S2-04-recomendador.md)
+
+## Migración 009 en Cloud SQL
+
+Aplicada el 29 de diciembre de 2026 por el agente desde Cloud SQL Studio, con la
+sesión y la autorización del alumno, en la base `cinematch` de `cinematch-db`.
+
+- **Antes:** copia automática del mismo día a las 15:28 y recuperación a un momento
+  determinado activa; la tabla no existía.
+- **Después:** tabla vacía con sus claves y restricciones; `cinematch_app` tiene
+  `SELECT`, `INSERT` y `DELETE`, y no `UPDATE` ni `TRUNCATE`.
+- **Aplicación publicada:** sigue respondiendo con la versión anterior. El recomendador
+  no está desplegado ni probado en Cloud Run.
 
 ## Registro en DoneTonic
 
