@@ -5,13 +5,19 @@ colaboración entre el modelo grande de revisión (ChatGPT) y opencode.
 
 ## Contexto del proyecto
 
-- Asignatura: Procesos de la Ingeniería del Software. Sprint 3 en curso.
+- Asignatura: Procesos de la Ingeniería del Software. Sprint 4 en curso (29 de
+  diciembre de 2026 – 4 de enero de 2027). Estado en `docs/sprint4/README.md`.
 - Producto: CineMatch, catálogo y disponibilidad de películas (TMDB, región ES).
 - Stack: Node.js `>=24.19.0 <25` con módulos ES, HTTP nativo de Node.js,
   PostgreSQL 17 con `pg`, cliente HTML/CSS/JS sin framework y `node:test`.
-- Alcance Sprint 3: recuperación de contraseña local ya integrada y seguimiento
-  de listas pendiente. Recomendaciones, reseñas, valoraciones, historial y
-  funciones sociales siguen fuera de alcance.
+- Alcance Sprint 3: recuperación de contraseña local y tráiler en la ficha ya
+  integrados; seguimiento de listas pendiente. La propuesta de sugerencia
+  aleatoria de película del PR #30 sigue pendiente y no es una recomendación
+  personalizada. Recomendaciones, reseñas, valoraciones, historial y funciones
+  sociales siguen fuera de alcance.
+- Alcance Sprint 4: películas recientes y recomendador (S2-03 y S2-04), aportaciones
+  pendientes de GitHub, valoraciones y reseñas, funciones sociales según capacidad,
+  y dos PBI nuevos de diseño y seguridad.
 - No se inventan películas, valoraciones, recomendaciones ni enlaces de
   proveedores. La disponibilidad se limita a la información de TMDB para ES.
 - Documentación general: `docs/index.md`; documentación de sprint:
@@ -22,10 +28,20 @@ colaboración entre el modelo grande de revisión (ChatGPT) y opencode.
 
 - Recuperación de contraseña local (#25) integrada mediante el PR #26 fusionado
   y migración `sql/008-recuperacion-password.sql`.
-- Listas: el PR #24 está cerrado sin integrar y el PR #27 sigue abierto y
-  pendiente. No afirmar la integración de listas ni que la migración 007 esté
-  aplicada: no existe 007 en esta rama.
-- Evidencias y seguimiento semanal en `docs/sprint3/semana-1.md`.
+- Tráiler en la ficha (#31) integrado mediante el PR #32 fusionado (merge
+  `f0f4af7`), sin secretos, variables, dependencias ni migraciones nuevas.
+- Listas: el PR #24 está cerrado sin integrar y el PR #27 se cerró sin integrar
+  el 9 de diciembre de 2026. No afirmar la integración de listas ni que la
+  migración 007 esté aplicada: no existe 007 en esta rama.
+- Feedback de la semana 3: el PR #30 (sugerencia aleatoria de película) sigue
+  abierto, con revisión formal `CHANGES_REQUESTED` del 9 de diciembre y CI en
+  `action_required`; la issue #29 propia sigue abierta. No se presenta como
+  función disponible ni como recomendación personalizada.
+- Evidencias y seguimiento semanal en `docs/sprint3/semana-1.md`,
+  `docs/sprint3/semana-2.md` y `docs/sprint3/semana-3.md`; seguimiento y
+  evidencias en `docs/sprint3/seguimiento-y-evidencias.md`.
+- Corte documental: 9 de diciembre de 2026. No se declara cerrado el plazo del
+  Sprint 3 (10 de diciembre) ni redactada la memoria final.
 
 ## Comandos
 
@@ -40,7 +56,7 @@ colaboración entre el modelo grande de revisión (ChatGPT) y opencode.
 
 `npm.cmd test` no requiere PostgreSQL, TMDB, Gmail ni credenciales.
 `npm.cmd run test:postgres` requiere una base exclusiva con las migraciones
-001 a 006 y 008 aplicadas según el `package.json` actual (no existe 007 en esta
+001 a 006, 008 y 009 aplicadas según el `package.json` actual (no existe 007 en esta
 rama; ver `README.md`).
 
 ## Convenciones
@@ -60,7 +76,12 @@ rama; ver `README.md`).
 
 ## Protocolo de trabajo conjunto
 
-### Roles
+### Roles en el Sprint 4
+
+Por decisión del alumno, Claude diseña, implementa y revisa, y el alumno valida.
+El reparto siguiente describe los sprints anteriores.
+
+### Roles hasta el Sprint 3
 
 - **ChatGPT (modelo grande):** arquitecto y revisor. Define contratos,
   criterios de aceptación, seguridad, autorización, casos límite y bugs

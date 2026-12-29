@@ -295,6 +295,7 @@ label {
   font-weight: 650;
 }
 
+textarea,
 input:not([type="checkbox"]):not([type="radio"]) {
   width: 100%;
   min-height: var(--objetivo);
@@ -310,6 +311,7 @@ input::placeholder {
   color: #a99db2;
 }
 
+textarea:focus-visible,
 input:not([type="checkbox"]):not([type="radio"]):focus-visible {
   border-color: var(--coral);
 }
@@ -318,6 +320,7 @@ input[aria-invalid="true"] {
   border-color: var(--peligro-fuerte);
 }
 
+textarea:disabled,
 input:disabled {
   opacity: 0.58;
   cursor: not-allowed;
@@ -801,6 +804,24 @@ select {
   white-space: pre-line;
 }
 
+.enlace-trailer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--coral);
+  border-radius: 999px;
+  color: var(--texto);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.enlace-trailer:hover {
+  background: var(--coral);
+  color: #241826;
+}
+
 .disponibilidad-pelicula {
   margin-top: 26px;
   padding-top: 20px;
@@ -874,6 +895,107 @@ select {
   display: inline-block;
   margin-top: 12px;
   font-weight: 650;
+}
+
+.recientes,
+.recomendaciones {
+  display: grid;
+  gap: 16px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recientes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.recomendaciones {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.recomendaciones:empty {
+  display: none;
+}
+
+.reciente {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pequeno);
+  background: var(--fondo-suave);
+}
+
+.reciente-datos {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reciente-orden,
+.reciente-vacia {
+  color: var(--texto-tenue);
+  font-size: 0.9rem;
+}
+
+.reciente > .reciente-orden,
+.reciente > .reciente-vacia {
+  grid-column: 1 / -1;
+}
+
+.form-recomendaciones {
+  margin-top: 24px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.recomendacion {
+  max-width: 320px;
+}
+
+.recomendacion .tarjeta-pelicula {
+  height: auto;
+}
+
+#pedir-recomendaciones {
+  margin-top: 12px;
+}
+
+.motivos {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--texto-suave);
+}
+
+.incluida-en {
+  color: var(--coral-fuerte);
+}
+
+.tarjetas-peliculas > li {
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjetas-peliculas > li > .tarjeta-pelicula {
+  flex: 1;
+  height: auto;
+}
+
+.boton-vista {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.boton-vista[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: default;
 }
 
 .atribucion-tmdb {

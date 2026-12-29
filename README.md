@@ -15,10 +15,11 @@ local del Sprint 3.
 
 La aplicación permite registrarse, confirmar la cuenta por correo, iniciar y
 cerrar sesión, consultar el perfil, eliminar la propia cuenta y, con una sesión
-válida, buscar películas en TMDB, paginar resultados y abrir una ficha. También
-permite seleccionar plataformas de streaming para España, consultar en la ficha
-la disponibilidad asociada a esa selección y recuperar la contraseña local
-mediante un enlace de un solo uso.
+válida, buscar películas en TMDB, paginar resultados y abrir una ficha. La ficha
+ofrece un botón para ver el tráiler o teaser de YouTube cuando TMDB facilita uno
+válido. También permite seleccionar plataformas de streaming para España,
+consultar en la ficha la disponibilidad asociada a esa selección y recuperar la
+contraseña local mediante un enlace de un solo uso.
 
 El administrador puede listar cuentas, consultar su estado y eliminarlas desde la
 interfaz. El acceso con Google reutiliza el flujo OAuth existente del servidor.
@@ -54,15 +55,33 @@ base de datos.
   y el funcionamiento del flujo en Cloud; esa validación manual es del
   responsable del proyecto. El agente no realizó pruebas propias de Gmail real ni
   de Cloud.
+- **Tráiler en la ficha (#31):** integrado mediante el
+  [PR #32](https://github.com/chemaa14/Procesos-26-27/pull/32), fusionado el 2 de
+  diciembre de 2026 (merge `f0f4af7`). Usa `append_to_response=videos` en la misma
+  llamada a TMDB, con vídeos en español e inglés. Elige tráiler antes que teaser,
+  prefiere español y contenido oficial, exige una clave válida de YouTube de 11
+  caracteres y devuelve `trailer: null` si no hay ninguno válido. El enlace del
+  cliente se abre con `noopener noreferrer`. No añade secretos, variables,
+  dependencias ni migraciones.
 - **Listas:** el [PR #24](https://github.com/chemaa14/Procesos-26-27/pull/24)
   está cerrado sin integrar y el [PR #27](https://github.com/chemaa14/Procesos-26-27/pull/27)
-  sigue abierto y pendiente. No se afirma la integración de listas ni que la
-  migración 007 esté aplicada: no existe 007 en esta rama.
+  se cerró sin integrar el 9 de diciembre de 2026. No se afirma la integración de
+  listas ni que la migración 007 esté aplicada: no existe 007 en esta rama.
+- **Sugerencia aleatoria de película (#30):** el [PR #30](https://github.com/chemaa14/Procesos-26-27/pull/30)
+  sigue abierto, con revisión formal `CHANGES_REQUESTED` el 9 de diciembre de 2026
+  y CI en `action_required`. La propia issue #29 sigue abierta. No es una función
+  disponible ni una recomendación personalizada.
+
+### Sprint 4 (en curso, sin integrar)
+
+- **S2-03 y S2-04:** tres últimas películas vistas y hasta tres recomendaciones
+  explicadas, incluidas en las plataformas de la cuenta. Implementado en la rama
+  `sprint4/h2-recomendador` y probado en local. Reglas y estado en
+  [docs/sprint4](docs/sprint4/README.md).
 
 ### Límites de alcance
 
-Recomendaciones, reseñas, valoraciones, historial, listas y funciones sociales
-siguen pendientes. No se inventan películas, valoraciones, recomendaciones ni
+Reseñas, valoraciones, historial, listas y funciones sociales siguen pendientes. No se inventan películas, valoraciones, recomendaciones ni
 enlaces de proveedores. La disponibilidad se limita a la información de TMDB
 para España y no verifica el contrato real del usuario. La interfaz no ofrece
 reproducción ni promete disponibilidad en tiempo real.
@@ -147,7 +166,7 @@ NODE_ENV=development
 ```
 
 Mantener la contraseña existente si la base ya está creada. Después, iniciar
-PostgreSQL y aplicar las migraciones reales 001–006 y 008 en orden. No existe
+PostgreSQL y aplicar las migraciones reales 001–006, 008 y 009 en orden. No existe
 007 en esta rama:
 
 ```powershell
@@ -159,6 +178,7 @@ Get-Content -Raw -Encoding UTF8 .\sql\004-confirmacion-correo.sql | docker compo
 Get-Content -Raw -Encoding UTF8 .\sql\005-correos-disponibles.sql | docker compose exec -T db psql -U cinematch -d cinematch -v ON_ERROR_STOP=1
 Get-Content -Raw -Encoding UTF8 .\sql\006-preferencias-plataformas.sql | docker compose exec -T db psql -U cinematch -d cinematch -v ON_ERROR_STOP=1
 Get-Content -Raw -Encoding UTF8 .\sql\008-recuperacion-password.sql | docker compose exec -T db psql -U cinematch -d cinematch -v ON_ERROR_STOP=1
+Get-Content -Raw -Encoding UTF8 .\sql\009-peliculas-recientes.sql | docker compose exec -T db psql -U cinematch -d cinematch -v ON_ERROR_STOP=1
 npm.cmd run start:postgres
 ```
 
@@ -182,11 +202,14 @@ borrar el volumen local para actualizar el esquema.
 | `005-correos-disponibles.sql` | Correo e identidad de Google reservados solo por cuentas vigentes. |
 | `006-preferencias-plataformas.sql` | Tabla `preferencias_plataformas` por cuenta, región `ES` y proveedor. |
 | `008-recuperacion-password.sql` | Tabla `recuperaciones_password` para recuperación local de contraseña. |
+| `009-peliculas-recientes.sql` | Tabla `peliculas_recientes`: tres últimas películas vistas por cuenta. |
 
 No existe la migración 007 en esta rama. Antes de desplegar código que use
 preferencias o recuperación hay que aplicar la 006 y la 008 en local y en Cloud
 SQL. En Cloud SQL, la 008 se aplicó antes del despliegue de la recuperación y el
-responsable del proyecto confirmó su funcionamiento.
+responsable del proyecto confirmó su funcionamiento. La 009 se aplicó en
+Cloud SQL, con sus permisos, el 29 de diciembre de 2026, antes de desplegar el
+recomendador: el servidor no arranca si falta la tabla.
 
 ## Variables de entorno
 
@@ -264,6 +287,10 @@ contrato propio:
 - Los datos ausentes se marcan como no disponibles; no se inventan.
 - `GET /api/peliculas/:id` devuelve título, año, sinopsis, géneros, duración y
   cartel normalizados. La ruta rechaza identificadores no canónicos.
+- La ficha incluye `trailer`: el enlace al tráiler de YouTube que da TMDB en la
+  misma petición (`append_to_response=videos`, vídeos en español y, si no hay,
+  en inglés). Se prefiere tráiler a teaser, en español y oficial; si no hay
+  ninguno válido es `null` y la ficha no muestra el botón **▶ Ver tráiler**.
 
 La interfaz busca solo al enviar el formulario, reinicia la página a 1 en cada
 búsqueda nueva, conserva la búsqueda al volver del detalle y descarta respuestas
@@ -331,6 +358,9 @@ antiguas. El detalle se cierra con Escape o con **Volver a resultados**.
 | GET `/api/plataformas` | Sesión válida; catálogo de plataformas |
 | GET `/api/preferencias/plataformas` | Sesión válida; preferencias propias |
 | PUT `/api/preferencias/plataformas` | Sesión válida y `X-CineMatch: 1`; guarda preferencias |
+| GET `/api/recientes` | Sesión válida; tres últimas películas vistas propias |
+| PUT `/api/recientes` | Sesión válida y `X-CineMatch: 1`; reemplaza las tres películas |
+| POST `/api/recomendaciones` | Sesión válida y `X-CineMatch: 1`; hasta tres recomendaciones explicadas |
 | GET `/api/usuarios` | Administrador; listado de cuentas no eliminadas |
 | POST `/api/usuarios` | Administrador; alta sin contraseña |
 | GET `/api/usuarios/:id/activo` | Administrador; devuelve `{ activo: boolean }` |
@@ -404,9 +434,9 @@ npm.cmd run test:postgres
 - `npm.cmd test` ejecuta `node --test` sobre las pruebas unitarias, HTTP y de
   integración en memoria. No requiere PostgreSQL, TMDB, Gmail ni credenciales.
 - `npm.cmd run test:postgres` carga `.env` si existe y comprueba persistencia con
-  PostgreSQL real. Requiere una base exclusiva con las migraciones 001–006 y 008
-  aplicadas; no existe 007 en esta rama.
-- GitHub Actions prepara PostgreSQL 17, aplica las migraciones 001–006 y 008 y
+  PostgreSQL real. Requiere una base exclusiva con las migraciones 001–006, 008
+  y 009 aplicadas; no existe 007 en esta rama.
+- GitHub Actions prepara PostgreSQL 17, aplica las migraciones 001–006, 008 y 009 y
   ejecuta ambos comandos en cada PR hacia `main` y en cada cambio de `main`.
 
 La cobertura automatizada incluye registro, sesiones, roles, OAuth, confirmación,
@@ -484,7 +514,7 @@ Configuración del entorno:
 
 La cuenta de servicio de Cloud Run necesita Cloud SQL Client y acceso de lectura
 a los secretos que utiliza. Las migraciones se aplican con el propietario en la
-base `cinematch`, en orden 001–006 y 008, antes del despliegue que las necesita.
+base `cinematch`, en orden 001–006, 008 y 009, antes del despliegue que las necesita.
 No existe 007 en esta rama. El responsable del proyecto confirmó la aplicación de
 la 008 en Cloud SQL y el funcionamiento de la recuperación en Cloud. El usuario de
 ejecución `cinematch_app` no necesita permisos DDL.
@@ -530,13 +560,22 @@ TO cinematch_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO cinematch_app;
 ```
 
+La tabla `peliculas_recientes` (migración 009) necesita los mismos permisos:
+
+```sql
+GRANT SELECT, INSERT, DELETE
+ON TABLE public.peliculas_recientes
+TO cinematch_app;
+```
+
 `preferencias_plataformas` no usa secuencia propia. Tras el cambio de permisos,
 repetir la consulta de preferencias y el guardado con una cuenta normal. Si el
 error continúa, comprobar que se ha concedido sobre `public.preferencias_plataformas`
 en la base correcta y que el rol de ejecución es realmente `cinematch_app`.
 
 El arranque comprueba las tablas de usuarios, sesiones, intentos OAuth,
-confirmaciones, límites de correo y preferencias, y valida la configuración SMTP
+confirmaciones, límites de correo, preferencias, recuperación y películas
+recientes, y valida la configuración SMTP
 antes de escuchar. Tras el despliegue, buscar `servidor_iniciado` con
 `puerto: 8080` y comprobar login, permisos, catálogo y disponibilidad.
 
@@ -576,20 +615,58 @@ jsonPayload.evento="login_rechazado"
 ## Documentación de Sprint 3
 
 Índice general en [docs/index.md](docs/index.md) y detalle en
-[docs/sprint3](docs/sprint3). La semana 1 (19–25 de noviembre de 2026) se
-documenta en [semana-1.md](docs/sprint3/semana-1.md), que conserva pruebas,
-revisiones y el estado del proyecto de Ana. Resumen de aportaciones externas:
+[docs/sprint3](docs/sprint3). El corte de esta documentación es el 9 de diciembre
+de 2026 (Europe/Madrid): no se declara cerrado el plazo del Sprint 3 ni redactada
+la memoria final.
 
-| Fecha | Proyecto | Enlace | Estado | Resultado |
+Las semanas 1 y 2 se conservan como cortes históricos con sus enlaces y registros
+de pruebas originales:
+
+- [Semana 1 (19–25 de noviembre de 2026)](docs/sprint3/semana-1.md): dos issues y
+  dos PR externas; incluye el estado histórico del proyecto de Ana.
+- [Semana 2 (26 de noviembre–2 de diciembre de 2026)](docs/sprint3/semana-2.md):
+  dos issues y dos PR externas del 1 de diciembre de 2026, el tráiler y la
+  revisión del PR #30.
+
+La semana 3 (3–10 de diciembre de 2026) se documenta en
+[semana-3.md](docs/sprint3/semana-3.md). Sus siete publicaciones externas son:
+
+| Fecha (Madrid) | Proyecto | Enlace | Estado al 9 dic | Resultado |
 |---|---|---|---|---|
-| 23 nov 2026 | Isra393/despensa-inteligente | [Issue #25](https://github.com/Isra393/despensa-inteligente/issues/25) | Abierta | Ranking singular/plural |
-| 24 nov 2026 | B1lly05/SplitMate | [Issue #24](https://github.com/B1lly05/SplitMate/issues/24) | Abierta | Exportación CSV |
-| 23 nov 2026 | MariaMartinez128/Brote | [PR #2](https://github.com/MariaMartinez128/Brote/pull/2) | Integrada 25 nov | Fechas imposibles sin error 500 |
-| 25 nov 2026 | Isra393/despensa-inteligente | [PR #26](https://github.com/Isra393/despensa-inteligente/pull/26) | Abierta | Singular/plural; 178 pruebas |
+| 4 dic 2026 | VelaElDios/la-grada-colchonera-saas | [Issue #70](https://github.com/VelaElDios/la-grada-colchonera-saas/issues/70) | Cerrada | DLC del Real Murcia |
+| 5 dic 2026 | VelaElDios/la-grada-colchonera-saas | [PR #71](https://github.com/VelaElDios/la-grada-colchonera-saas/pull/71) | Integrada el 8 dic | DLC con CI correcta |
+| 5 dic 2026 | anitathecheetah/Procesos2627 | [Issue #231](https://github.com/anitathecheetah/Procesos2627/issues/231) | Cerrada | Proteger CSV frente a fórmulas |
+| 5 dic 2026 | MariaMartinez128/Brote | [Issue #12](https://github.com/MariaMartinez128/Brote/issues/12) | Abierta | Registro duplicado por ánimo |
+| 5 dic 2026 | B1lly05/SplitMate | [PR #41](https://github.com/B1lly05/SplitMate/pull/41) | Integrada el 9 dic | Cuentas activas en gastos; CI en `failure` |
+| 7 dic 2026 | JoseManuelR2/ProcesosSW | [Issue #29](https://github.com/JoseManuelR2/ProcesosSW/issues/29) | Cerrada | Editor conserva laberinto anterior |
+| 7 dic 2026 | JoseManuelR2/ProcesosSW | [PR #30](https://github.com/JoseManuelR2/ProcesosSW/pull/30) | Integrada el 9 dic | Corrección con CI correcta |
 
-Trabajo propio: recuperación integrada con la migración 008; PR #23 fusionado,
-PR #24 cerrado sin integrar y PR #27 abierto. Los detalles y límites están en
-[semana-1.md](docs/sprint3/semana-1.md).
+Totales de actividad al 9 de diciembre de 2026, con fuente en
+[`github-2026-12-09.json`](docs/sprint3/evidencias/github-2026-12-09.json): 15
+publicaciones externas en 9 repositorios distintos, de ellas 8 issues y 7 PR. Son
+conteos, no una calificación.
+
+| Semana | Issues | PR | Total |
+|---|---|---|---|
+| Semana 1 | 2 | 2 | 4 |
+| Semana 2 | 2 | 2 | 4 |
+| Semana 3 | 4 | 3 | 7 |
+| **Total** | **8** | **7** | **15** |
+
+Trabajo propio al 9 de diciembre: recuperación integrada con la migración 008;
+tráiler integrado mediante el PR #32; PR #23 fusionado; PR #24 cerrado sin
+integrar; PR #27 cerrado sin integrar el 9 de diciembre; y PR #30 de sugerencia
+aleatoria de película abierto, con revisión formal `CHANGES_REQUESTED` el 9 de
+diciembre y la issue #29 propia pendiente. No se afirma la integración de listas
+ni la aplicación de la migración 007.
+
+Seguimiento externo al 9 de diciembre: de las siete PR externas, cinco están
+integradas y dos abiertas (Despensa #26 y Tablero #58). Estar integrada no implica
+CI en verde: al corte del 9 de diciembre constan runs en `failure` asociados al
+head de esas PR integradas (Brote #2, Querencia #61 y SplitMate #41), sin afirmar
+coincidencia temporal con la fusión ni una nueva validación de Brote. El detalle, la limitación de la carga retrospectiva
+en DoneTonic y las evidencias están en
+[seguimiento-y-evidencias.md](docs/sprint3/seguimiento-y-evidencias.md).
 
 ## Documentación de Sprint 2
 
@@ -650,3 +727,34 @@ Estado de la revisión documental de Sprint 3 (25 de noviembre de 2026):
 - `git diff --check`: sin errores.
 - No se ejecutó `npm.cmd run test:postgres` en esta revisión; el registro
   histórico de la recuperación es **18/18** pruebas superadas.
+
+Estado de la revisión documental de la semana 2 (2 de diciembre de 2026):
+
+- Se añadieron `docs/sprint3/semana-2.md` y
+  `docs/sprint3/seguimiento-y-evidencias.md` y se actualizaron los documentos
+  enlazados.
+- Validación nueva sobre esta rama documental y el código de `main` `f0f4af7`:
+  - `npm.cmd test` por defecto se interrumpió por `Error: accept ENOBUFS` de
+    Windows en `test/api-disponibilidad.test.js:241`; resumen de 247 pruebas, 246
+    correctas y 1 fallo, sin completar la suite.
+  - `npm.cmd test -- --test-concurrency=4`: 248 pruebas, 248 correctas, 0 fallos,
+    82020 ms.
+- La incidencia es de recursos del entorno Windows y solo afecta al comando de
+  verificación; no se modificó `package.json`.
+- No se ejecutó `npm.cmd run test:postgres` en esta actualización documental. Los
+  demás conteos por PR son registros históricos de revisión.
+- `git diff --check`: sin errores.
+
+Estado de la revisión documental de la semana 3 (9 de diciembre de 2026):
+
+- Se añadió `docs/sprint3/semana-3.md` y se actualizaron los documentos
+  enlazados, con el corte al 9 de diciembre.
+- Validación nueva de esta documentación: `npm.cmd test -- --test-concurrency=4`
+  terminó con 248 pruebas, 248 correctas, 0 fallos, 0 omitidas y 0 canceladas, en
+  38954 ms.
+- `git diff --check`: sin errores (solo avisos de conversión LF/CRLF de Git). El
+  JSON de evidencias
+  [`github-2026-12-09.json`](docs/sprint3/evidencias/github-2026-12-09.json) es
+  válido.
+- No se ejecutó `npm.cmd run test:postgres`, Docker, Gmail ni Cloud por ser un
+  cambio exclusivamente documental.

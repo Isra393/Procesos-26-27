@@ -243,6 +243,36 @@
       <button id="eliminar-cuenta" class="boton boton-peligro" type="button">Eliminar mi cuenta</button>
     </section>
 
+    <section id="panel-recomendaciones" class="tarjeta" aria-labelledby="titulo-recomendaciones" hidden>
+      <p class="etiqueta">Para ti</p>
+      <h2 id="titulo-recomendaciones">¿Qué te apetece ver?</h2>
+      <p>Combinamos lo que describes con tus tres últimas películas y las plataformas que has guardado.</p>
+
+      <h3 id="titulo-recientes">Mis tres últimas películas vistas</h3>
+      <ol id="lista-recientes" class="recientes" aria-labelledby="titulo-recientes"></ol>
+      <p id="mensaje-recientes" class="mensaje-local" role="status" aria-live="polite" tabindex="-1"></p>
+      <div class="acciones-plataformas">
+        <button id="guardar-recientes" class="boton boton-primario" type="button">Guardar mis últimas películas</button>
+        <button id="deshacer-recientes" class="boton boton-secundario" type="button">Deshacer cambios</button>
+        <button id="reintentar-recientes" class="boton boton-secundario" type="button" hidden>Reintentar</button>
+      </div>
+
+      <form id="form-recomendaciones" class="form-recomendaciones" novalidate>
+        <div class="campo">
+          <label for="descripcion-recomendacion">Describe lo que buscas</label>
+          <textarea id="descripcion-recomendacion" name="descripcion" rows="3" maxlength="300" required
+            aria-describedby="ayuda-recomendacion"></textarea>
+        </div>
+        <p id="ayuda-recomendacion" class="ayuda">
+          Menciona géneros, un director, un país, una época o una duración. Ejemplo: «pelis de Almodóvar», «drama español», «comedia romántica de los años 90» o «suspense sin terror, menos de 2 horas».
+        </p>
+        <button id="pedir-recomendaciones" class="boton boton-primario" type="submit">Recomiéndame películas</button>
+      </form>
+      <p id="entendido-recomendaciones" class="ayuda"></p>
+      <p id="mensaje-recomendaciones" class="mensaje-local" role="status" aria-live="polite" tabindex="-1"></p>
+      <ul id="lista-recomendaciones" class="recomendaciones" aria-label="Películas recomendadas"></ul>
+    </section>
+
     <section id="panel-catalogo" class="panel-catalogo" aria-labelledby="titulo-catalogo" hidden>
       <div class="cabecera-seccion">
         <div>
@@ -370,6 +400,9 @@
           <div id="detalle-cartel" class="detalle-cartel"></div>
           <div class="detalle-datos">
             <h3 id="detalle-titulo" tabindex="-1"></h3>
+            <p id="detalle-trailer-zona" class="detalle-trailer" hidden>
+              <a id="detalle-trailer" class="enlace-trailer" target="_blank" rel="noopener noreferrer">▶ Ver tráiler</a>
+            </p>
             <p id="detalle-anio"></p>
             <p id="detalle-duracion"></p>
             <p id="detalle-generos"></p>
