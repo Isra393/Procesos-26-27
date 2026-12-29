@@ -22,7 +22,7 @@ limita a rutas y pruebas presentes en esta rama.
 | CM-RF-09 | Disponibilidad en España separada por tipo y sin inventar datos. | `test/api-disponibilidad.test.js`, `test/disponibilidad-pelicula.test.js`, `test/disponibilidad-cliente.test.js`. |
 | CM-RF-10 | Recuperación de contraseña local con token de un solo uso. | `test/api-recuperacion.test.js`, `test/recuperacion.test.js`, `test/passwords.test.js`. |
 | CM-RF-11 | Logs JSON sin secretos, cookies, tokens ni cuerpos. | `test/actividad.test.js`, `Servidor/actividad.js`. |
-| CM-RF-12 | Persistencia PostgreSQL con migraciones 001–006 y 008. | `test/estructura.test.js`, `integracion/postgres.js`, `integracion/recuperacion-postgres.js`. |
+| CM-RF-12 | Persistencia PostgreSQL con migraciones 001–006, 008 y 009. | `test/estructura.test.js`, `integracion/postgres.js`, `integracion/recuperacion-postgres.js`. |
 | CM-RF-13 | Preferencias y disponibilidad con PostgreSQL real. | `integracion/preferencias-postgres.js`, `integracion/api-preferencias-postgres.js`, `integracion/api-disponibilidad-postgres.js`. |
 | CM-RF-14 | Interfaz responsive, accesible y sin dependencias de cliente. | Validación manual descrita en el [README](../README.md); no hay pruebas que solo inspeccionen CSS. |
 | CM-RF-19 | Tráiler o teaser de YouTube en la ficha con datos de TMDB. | `Servidor/detalle-pelicula.js`, `Cliente/gui.js`, `test/detalle-pelicula.test.js`, `test/api-detalle-pelicula.test.js`. |
@@ -32,9 +32,10 @@ limita a rutas y pruebas presentes en esta rama.
 | ID | Requisito | Estado y límite |
 |---|---|---|
 | CM-RF-15 | Listas personales y su persistencia. | Pendiente. PR #24 y PR #27 cerrados sin integrar; no existe migración 007 ni integración demostrada. |
-| CM-RF-16 | Recomendaciones personalizadas de películas. | Fuera de alcance del Sprint 3; no hay implementación ni datos inventados. No confundir con la sugerencia aleatoria de película del PR #30 (CM-RF-20). |
+| CM-RF-16 | Recomendaciones personalizadas de películas. | Sprint 4: implementado en `sprint4/h2-recomendador` y probado en local; sin integrar ni desplegar. Reglas en [S2-04](sprint4/S2-04-recomendador.md). No confundir con la sugerencia aleatoria de película del PR #30 (CM-RF-20). |
 | CM-RF-17 | Reseñas y valoraciones. | Fuera de alcance; no se generan reseñas ni puntuaciones ficticias. |
 | CM-RF-18 | Historial de actividad y funciones sociales. | Fuera de alcance; no hay rutas ni tablas asociadas en esta rama. |
+| CM-RF-21 | Tres últimas películas vistas por cuenta. | Sprint 4: implementado en `sprint4/h2-recomendador` y probado en local; sin integrar ni desplegar. Ver [S2-03](sprint4/S2-03-peliculas-recientes.md). |
 | CM-RF-20 | Sugerencia aleatoria de película. | Pendiente. PR #30 abierto sin integrar, con revisión formal `CHANGES_REQUESTED` del 9 de diciembre y CI en `action_required`; no es una recomendación personalizada ni una función disponible. |
 
 ## Criterios de lectura

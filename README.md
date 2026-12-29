@@ -72,10 +72,16 @@ base de datos.
   y CI en `action_required`. La propia issue #29 sigue abierta. No es una función
   disponible ni una recomendación personalizada.
 
+### Sprint 4 (en curso, sin integrar)
+
+- **S2-03 y S2-04:** tres últimas películas vistas y hasta tres recomendaciones
+  explicadas, incluidas en las plataformas de la cuenta. Implementado en la rama
+  `sprint4/h2-recomendador` y probado en local. Reglas y estado en
+  [docs/sprint4](docs/sprint4/README.md).
+
 ### Límites de alcance
 
-Recomendaciones, reseñas, valoraciones, historial, listas y funciones sociales
-siguen pendientes. No se inventan películas, valoraciones, recomendaciones ni
+Reseñas, valoraciones, historial, listas y funciones sociales siguen pendientes. No se inventan películas, valoraciones, recomendaciones ni
 enlaces de proveedores. La disponibilidad se limita a la información de TMDB
 para España y no verifica el contrato real del usuario. La interfaz no ofrece
 reproducción ni promete disponibilidad en tiempo real.
@@ -160,7 +166,7 @@ NODE_ENV=development
 ```
 
 Mantener la contraseña existente si la base ya está creada. Después, iniciar
-PostgreSQL y aplicar las migraciones reales 001–006 y 008 en orden. No existe
+PostgreSQL y aplicar las migraciones reales 001–006, 008 y 009 en orden. No existe
 007 en esta rama:
 
 ```powershell
@@ -172,6 +178,7 @@ Get-Content -Raw -Encoding UTF8 .\sql\004-confirmacion-correo.sql | docker compo
 Get-Content -Raw -Encoding UTF8 .\sql\005-correos-disponibles.sql | docker compose exec -T db psql -U cinematch -d cinematch -v ON_ERROR_STOP=1
 Get-Content -Raw -Encoding UTF8 .\sql\006-preferencias-plataformas.sql | docker compose exec -T db psql -U cinematch -d cinematch -v ON_ERROR_STOP=1
 Get-Content -Raw -Encoding UTF8 .\sql\008-recuperacion-password.sql | docker compose exec -T db psql -U cinematch -d cinematch -v ON_ERROR_STOP=1
+Get-Content -Raw -Encoding UTF8 .\sql\009-peliculas-recientes.sql | docker compose exec -T db psql -U cinematch -d cinematch -v ON_ERROR_STOP=1
 npm.cmd run start:postgres
 ```
 
@@ -195,11 +202,14 @@ borrar el volumen local para actualizar el esquema.
 | `005-correos-disponibles.sql` | Correo e identidad de Google reservados solo por cuentas vigentes. |
 | `006-preferencias-plataformas.sql` | Tabla `preferencias_plataformas` por cuenta, región `ES` y proveedor. |
 | `008-recuperacion-password.sql` | Tabla `recuperaciones_password` para recuperación local de contraseña. |
+| `009-peliculas-recientes.sql` | Tabla `peliculas_recientes`: tres últimas películas vistas por cuenta. |
 
 No existe la migración 007 en esta rama. Antes de desplegar código que use
 preferencias o recuperación hay que aplicar la 006 y la 008 en local y en Cloud
 SQL. En Cloud SQL, la 008 se aplicó antes del despliegue de la recuperación y el
-responsable del proyecto confirmó su funcionamiento.
+responsable del proyecto confirmó su funcionamiento. La 009 se aplicó en
+Cloud SQL, con sus permisos, el 29 de diciembre de 2026, antes de desplegar el
+recomendador: el servidor no arranca si falta la tabla.
 
 ## Variables de entorno
 
@@ -328,6 +338,9 @@ antiguas. El detalle se cierra con Escape o con **Volver a resultados**.
 | GET `/api/plataformas` | Sesión válida; catálogo de plataformas |
 | GET `/api/preferencias/plataformas` | Sesión válida; preferencias propias |
 | PUT `/api/preferencias/plataformas` | Sesión válida y `X-CineMatch: 1`; guarda preferencias |
+| GET `/api/recientes` | Sesión válida; tres últimas películas vistas propias |
+| PUT `/api/recientes` | Sesión válida y `X-CineMatch: 1`; reemplaza las tres películas |
+| POST `/api/recomendaciones` | Sesión válida y `X-CineMatch: 1`; hasta tres recomendaciones explicadas |
 | GET `/api/usuarios` | Administrador; listado de cuentas no eliminadas |
 | POST `/api/usuarios` | Administrador; alta sin contraseña |
 | GET `/api/usuarios/:id/activo` | Administrador; devuelve `{ activo: boolean }` |
@@ -401,9 +414,9 @@ npm.cmd run test:postgres
 - `npm.cmd test` ejecuta `node --test` sobre las pruebas unitarias, HTTP y de
   integración en memoria. No requiere PostgreSQL, TMDB, Gmail ni credenciales.
 - `npm.cmd run test:postgres` carga `.env` si existe y comprueba persistencia con
-  PostgreSQL real. Requiere una base exclusiva con las migraciones 001–006 y 008
-  aplicadas; no existe 007 en esta rama.
-- GitHub Actions prepara PostgreSQL 17, aplica las migraciones 001–006 y 008 y
+  PostgreSQL real. Requiere una base exclusiva con las migraciones 001–006, 008
+  y 009 aplicadas; no existe 007 en esta rama.
+- GitHub Actions prepara PostgreSQL 17, aplica las migraciones 001–006, 008 y 009 y
   ejecuta ambos comandos en cada PR hacia `main` y en cada cambio de `main`.
 
 La cobertura automatizada incluye registro, sesiones, roles, OAuth, confirmación,
@@ -481,7 +494,7 @@ Configuración del entorno:
 
 La cuenta de servicio de Cloud Run necesita Cloud SQL Client y acceso de lectura
 a los secretos que utiliza. Las migraciones se aplican con el propietario en la
-base `cinematch`, en orden 001–006 y 008, antes del despliegue que las necesita.
+base `cinematch`, en orden 001–006, 008 y 009, antes del despliegue que las necesita.
 No existe 007 en esta rama. El responsable del proyecto confirmó la aplicación de
 la 008 en Cloud SQL y el funcionamiento de la recuperación en Cloud. El usuario de
 ejecución `cinematch_app` no necesita permisos DDL.
@@ -527,13 +540,22 @@ TO cinematch_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO cinematch_app;
 ```
 
+La tabla `peliculas_recientes` (migración 009) necesita los mismos permisos:
+
+```sql
+GRANT SELECT, INSERT, DELETE
+ON TABLE public.peliculas_recientes
+TO cinematch_app;
+```
+
 `preferencias_plataformas` no usa secuencia propia. Tras el cambio de permisos,
 repetir la consulta de preferencias y el guardado con una cuenta normal. Si el
 error continúa, comprobar que se ha concedido sobre `public.preferencias_plataformas`
 en la base correcta y que el rol de ejecución es realmente `cinematch_app`.
 
 El arranque comprueba las tablas de usuarios, sesiones, intentos OAuth,
-confirmaciones, límites de correo y preferencias, y valida la configuración SMTP
+confirmaciones, límites de correo, preferencias, recuperación y películas
+recientes, y valida la configuración SMTP
 antes de escuchar. Tras el despliegue, buscar `servidor_iniciado` con
 `puerto: 8080` y comprobar login, permisos, catálogo y disponibilidad.
 

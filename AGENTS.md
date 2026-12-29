@@ -5,7 +5,8 @@ colaboración entre el modelo grande de revisión (ChatGPT) y opencode.
 
 ## Contexto del proyecto
 
-- Asignatura: Procesos de la Ingeniería del Software. Sprint 3 en curso.
+- Asignatura: Procesos de la Ingeniería del Software. Sprint 4 en curso (29 de
+  diciembre de 2026 – 4 de enero de 2027). Estado en `docs/sprint4/README.md`.
 - Producto: CineMatch, catálogo y disponibilidad de películas (TMDB, región ES).
 - Stack: Node.js `>=24.19.0 <25` con módulos ES, HTTP nativo de Node.js,
   PostgreSQL 17 con `pg`, cliente HTML/CSS/JS sin framework y `node:test`.
@@ -14,6 +15,9 @@ colaboración entre el modelo grande de revisión (ChatGPT) y opencode.
   aleatoria de película del PR #30 sigue pendiente y no es una recomendación
   personalizada. Recomendaciones, reseñas, valoraciones, historial y funciones
   sociales siguen fuera de alcance.
+- Alcance Sprint 4: películas recientes y recomendador (S2-03 y S2-04), aportaciones
+  pendientes de GitHub, valoraciones y reseñas, funciones sociales según capacidad,
+  y dos PBI nuevos de diseño y seguridad.
 - No se inventan películas, valoraciones, recomendaciones ni enlaces de
   proveedores. La disponibilidad se limita a la información de TMDB para ES.
 - Documentación general: `docs/index.md`; documentación de sprint:
@@ -52,7 +56,7 @@ colaboración entre el modelo grande de revisión (ChatGPT) y opencode.
 
 `npm.cmd test` no requiere PostgreSQL, TMDB, Gmail ni credenciales.
 `npm.cmd run test:postgres` requiere una base exclusiva con las migraciones
-001 a 006 y 008 aplicadas según el `package.json` actual (no existe 007 en esta
+001 a 006, 008 y 009 aplicadas según el `package.json` actual (no existe 007 en esta
 rama; ver `README.md`).
 
 ## Convenciones
@@ -72,7 +76,12 @@ rama; ver `README.md`).
 
 ## Protocolo de trabajo conjunto
 
-### Roles
+### Roles en el Sprint 4
+
+Por decisión del alumno, Claude diseña, implementa y revisa, y el alumno valida.
+El reparto siguiente describe los sprints anteriores.
+
+### Roles hasta el Sprint 3
 
 - **ChatGPT (modelo grande):** arquitecto y revisor. Define contratos,
   criterios de aceptación, seguridad, autorización, casos límite y bugs

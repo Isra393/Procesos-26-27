@@ -4,6 +4,8 @@ import { ErrorPlataformas, validarSeleccionPlataformas } from "./plataformas-tmd
 import { ErrorBusquedaPeliculas } from "./busqueda-peliculas.js";
 import { ErrorDetallePelicula } from "./detalle-pelicula.js";
 import { ErrorDisponibilidadPelicula } from "./disponibilidad-pelicula.js";
+import { PeliculasRecientes, crearServicioRecientes, validarCuerpoRecientes } from "./peliculas-recientes.js";
+import { ErrorRecomendacion } from "./recomendador.js";
 import { ErrorCatalogoTMDB } from "./catalogo-tmdb.js";
 import { ErrorConfirmacion } from "./confirmaciones.js";
 import { ErrorRecuperacion, MENSAJE_SOLICITUD_RECUPERACION } from "./recuperaciones.js";
@@ -54,6 +56,14 @@ const archivosPublicos = {
   },
   "/catalogo.js": {
     ruta: new URL("../Cliente/catalogo.js", import.meta.url),
+    tipo: "text/javascript; charset=utf-8"
+  },
+  "/recientes-estado.js": {
+    ruta: new URL("../Cliente/recientes-estado.js", import.meta.url),
+    tipo: "text/javascript; charset=utf-8"
+  },
+  "/panel-recomendaciones.js": {
+    ruta: new URL("../Cliente/panel-recomendaciones.js", import.meta.url),
     tipo: "text/javascript; charset=utf-8"
   }
 };
@@ -255,11 +265,14 @@ catalogo = null,
   detalle = null,
   disponibilidad = null,
   plataformas = null,
-  preferencias = new PreferenciasPlataformas(datos)
+  preferencias = new PreferenciasPlataformas(datos),
+  recientes = new PeliculasRecientes(datos),
+  recomendaciones = null
 } = {})
  {
 
   const logica = new LogicaUsuarios(datos);
+  const servicioRecientes = detalle ? crearServicioRecientes(recientes, detalle) : null;
 
 
 
@@ -532,6 +545,37 @@ async function exigirUsuario(peticion) {
           return responderJSON(respuesta, 200, await preferencias.guardar(usuario.id, ids));
         }
 
+        if (ruta === "/api/recientes" || ruta === "/api/recomendaciones") {
+          const esRecientes = ruta === "/api/recientes";
+          const permitidos = esRecientes ? ["GET", "PUT"] : ["POST"];
+          if (!permitidos.includes(metodo)) {
+            return metodoNoPermitido(respuesta, permitidos.join(", "));
+          }
+
+          const usuario = await exigirUsuario(peticion);
+          actividad.usuarioId = usuario.id;
+          if (metodo !== "GET") comprobarCabeceraCliente(peticion);
+          if (url.search) throw new ErrorHTTP(400, "Esta ruta no admite parámetros de consulta.");
+
+          const servicio = esRecientes ? servicioRecientes : recomendaciones;
+          if (!servicio) {
+            actividad.codigo = "CATALOGO_NO_CONFIGURADO";
+            return responderJSON(respuesta, 503, {
+              error: "El catálogo no está disponible.",
+              codigo: "CATALOGO_NO_CONFIGURADO"
+            });
+          }
+
+          // La cuenta sale siempre de la sesión, nunca del cuerpo.
+          if (metodo === "GET") {
+            return responderJSON(respuesta, 200, await servicio.obtener(usuario.id));
+          }
+          const cuerpo = await leerJSON(peticion);
+          return responderJSON(respuesta, 200, esRecientes
+            ? await servicio.guardar(usuario.id, validarCuerpoRecientes(cuerpo))
+            : await servicio.recomendar(usuario.id, cuerpo));
+        }
+
         const rutaDisponibilidad = ruta.match(
           /^\/api\/peliculas\/([^/]+)\/disponibilidad$/
         );
@@ -761,6 +805,14 @@ async function exigirUsuario(peticion) {
       if (error instanceof ErrorDatos && error.codigo === "PREFERENCIAS_INVALIDAS") {
         return responderJSON(respuesta, 400, {
           error: "Las preferencias no son válidas.", codigo: "PREFERENCIAS_INVALIDAS"
+        });
+      }
+      if (error instanceof ErrorDatos && error.codigo === "RECIENTES_INVALIDAS") {
+        return responderJSON(respuesta, 400, { error: error.message, codigo: error.codigo });
+      }
+      if (error instanceof ErrorRecomendacion) {
+        return responderJSON(respuesta, ["DESCRIPCION_INVALIDA", "MOSTRADAS_INVALIDAS"].includes(error.codigo) ? 400 : 502, {
+          error: error.message, codigo: error.codigo
         });
       }
       if (error instanceof ErrorDatos && error.codigo === "USUARIO_NO_ENCONTRADO") {

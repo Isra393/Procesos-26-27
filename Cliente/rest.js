@@ -192,3 +192,13 @@ export function guardarPreferenciasPlataformas(plataformas) {
     metodo: "PUT", datos: { plataformas }
   });
 }
+
+export function obtenerRecientes() {
+  return realizarPeticion("/api/recientes");
+}
+export function guardarRecientes(peliculas) {
+  return realizarPeticion("/api/recientes", { metodo: "PUT", datos: { peliculas } });
+}
+export function pedirRecomendaciones(descripcion, mostradas = []) {
+  return realizarPeticion("/api/recomendaciones", { metodo: "POST", datos: { descripcion, mostradas } });
+}

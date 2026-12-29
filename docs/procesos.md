@@ -43,7 +43,8 @@ Pasos observables:
 
 1. Descargar el código e instalar con `npm ci`.
 2. Aplicar `sql/001-usuarios.sql` a `sql/006-preferencias-plataformas.sql` y
-   `sql/008-recuperacion-password.sql`, en ese orden.
+   `sql/008-recuperacion-password.sql` y `sql/009-peliculas-recientes.sql`, en ese
+   orden.
 3. Ejecutar `npm test`.
 4. Ejecutar `npm run test:postgres`.
 
