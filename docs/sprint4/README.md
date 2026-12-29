@@ -1,0 +1,75 @@
+# Sprint 4 — Cierre de funcionalidades, interfaz y seguridad
+
+- **Fechas:** 29 de diciembre de 2026 – 4 de enero de 2027.
+- **Capacidad del alumno:** unas 2 horas semanales, para validar, revisar e integrar.
+- **Reparto:** el agente (Claude) diseña, implementa y revisa; el alumno valida.
+  Sustituye en este sprint al reparto ChatGPT/opencode de los anteriores.
+- **Backlog completo:** [CineMatch_Sprint4_Backlog_propuesta.xlsx](CineMatch_Sprint4_Backlog_propuesta.xlsx).
+  Los puntos son una propuesta de tamaño relativo, no horas.
+
+## Estado al 29 de diciembre de 2026
+
+El hito 2 se adelanta al hito 1 a petición del alumno.
+
+| Elemento | Implementado en rama | Probado en local | PR | Integrado | Cloud SQL | Cloud Run |
+|---|---|---|---|---|---|---|
+| S2-03 Tres últimas películas vistas | Sí | Sí | Abierta | No | No | No |
+| S2-04 Tres recomendaciones personalizadas | Sí | Sí | Abierta | No | No | No |
+
+Rama: `sprint4/h2-recomendador`, creada desde `main` (`a49889a`). La navegación por
+secciones (S4-01-T04), prevista en el mismo hito, no está hecha.
+
+- [S2-03 — Tres últimas películas vistas](S2-03-peliculas-recientes.md)
+- [S2-04 — Recomendador](S2-04-recomendador.md)
+
+## Registro en DoneTonic
+
+Registrado el 29 de diciembre de 2026 como Sprint 4 (#S4, del 29/12 al 04/01):
+6 PBI y 44 tareas, 14 en Verificando y 30 en Pendiente.
+
+| PBI | DoneTonic | Tareas | Procedencia | Estado de las tareas |
+|---|---|---|---|---|
+| S2-03 | P23 | T72–T76 | Sprint 2, replanificado | Verificando |
+| S2-04 | P25 | T77–T84 | Sprint 2, replanificado | Verificando |
+| S2-05 | P26 | T85–T89 | Sprint 2, replanificado | Pendiente |
+| S2-06 | P27 | T96–T101 | Sprint 2, replanificado | Pendiente |
+| S4-01 | P37 | T111–T123 | Nuevo | T111 en Verificando; resto pendiente |
+| S4-02 | P38 | T124–T130 | Nuevo | Pendiente |
+
+- Las tareas transversales TR-01 a TR-05 son T111 y T120–T123, dentro de P37,
+  para no crear un tercer PBI nuevo.
+- «Verificando» significa implementado y probado en local, a falta de la
+  validación del alumno, la revisión y la integración.
+- S2-08 (P29) y S2-09 (P30) siguen en el backlog, fuera del sprint, hasta
+  confirmar la capacidad.
+- Los PBI heredados conservan sus fechas de creación y estimaciones originales.
+  Los puntos propuestos en el Excel no se han pasado al gestor.
+- El Sprint 3 (#S3) figura como planificado, del 11/12 al 25/12 y con tres PBI
+  sin terminar (P32, P33 y P34). No coincide con el Sprint 3 documentado y no se
+  ha modificado.
+- Capturas: [backlog inicial](evidencias/donetonic-backlog-inicial-2026-12-29.jpg),
+  [Sprint 3 inicial](evidencias/donetonic-sprint3-inicial-2026-12-29.jpg),
+  [tablero recién creado](evidencias/donetonic-sprint4-tablero-inicial-2026-12-29.jpg)
+  y [tablero registrado](evidencias/donetonic-sprint4-registrado-2026-12-29.jpg).
+
+## Comprobaciones del 29 de diciembre
+
+- Pruebas automáticas en memoria y con PostgreSQL 17 en un contenedor exclusivo
+  y desechable.
+- Recorrido en navegador local, en escritorio y a 375 px, con TMDB real y una
+  cuenta ficticia: sustituir una película, guardar, volver a entrar, pedir
+  recomendaciones, abrir una ficha y volver. Capturas en [evidencias](evidencias/).
+- Primera validación del alumno: pidió refinar S2-04 porque «Drama español» ignoraba
+  el país y repetía resultados. Corregido y vuelto a probar con TMDB real; detalle en
+  [S2-04](S2-04-recomendador.md). Validado por el alumno el mismo día, en local.
+- Ampliación pedida después: búsqueda por director. Probada con TMDB real (Sorogoyen,
+  Almodóvar, Nolan y otros); pendiente de su validación.
+- No se ha probado en Cloud SQL ni en Cloud Run.
+
+## Cambios de configuración
+
+- **Cloud SQL:** migración nueva `sql/009-peliculas-recientes.sql` y permisos
+  `SELECT`, `INSERT` y `DELETE` para `cinematch_app`, **antes** de desplegar: el
+  servidor no arranca si falta la tabla.
+- **`.env`, `.env.example`, Secret Manager, OAuth, Cloud Run y permisos de Google
+  Cloud:** sin cambios. **Dependencias:** ninguna nueva.

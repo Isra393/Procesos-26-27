@@ -1,4 +1,5 @@
 import { crearSelectorPlataformas } from "./selector-plataformas.js";
+import { crearPanelRecomendaciones } from "./panel-recomendaciones.js";
 import {
   TEXTO_DISPONIBILIDAD_CARGANDO,
   TEXTO_DISPONIBILIDAD_FUENTE,
@@ -144,11 +145,24 @@ const selectorPlataformas = crearSelectorPlataformas(document.getElementById("pa
   estaOcupado: () => ocupado,
   alCaducar: () => volverAlAccesoPorSesion(),
   alGuardar: () => {
+    panelRecomendaciones.descartarRecomendaciones(
+      "Has cambiado tus plataformas. Vuelve a pedir recomendaciones."
+    );
     if (estadoCatalogoUI.detalle && !detalleContenido.hidden) {
       void cargarDisponibilidad(estadoCatalogoUI.detalle.id);
     }
   }
 });
+
+const panelRecomendaciones = crearPanelRecomendaciones(
+  document.getElementById("panel-recomendaciones"), {
+    estaOcupado: () => ocupado,
+    alCaducar: () => volverAlAccesoPorSesion(),
+    crearCartel,
+    crearTarjeta,
+    alCambiarRecientes: actualizarBotonesVistas
+  }
+);
 
 function mostrarMensaje(texto, esError = false) {
   mensaje.textContent = texto;
@@ -163,6 +177,7 @@ function cambiarOcupado(valor) {
   });
 
   selectorPlataformas.actualizarControles();
+  panelRecomendaciones.actualizarControles();
   formRegistro.setAttribute("aria-busy", String(valor));
   formLogin.setAttribute("aria-busy", String(valor));
   formRecuperacion.setAttribute("aria-busy", String(valor));
@@ -175,6 +190,7 @@ function mostrarUsuario(usuario) {
 
   usuarioActual = usuario;
   selectorPlataformas.cambiarUsuario(usuario);
+  panelRecomendaciones.cambiarUsuario(usuario);
 
   if (cambiaUsuario || !usuario) {
     limpiarCatalogoUI();
@@ -622,6 +638,31 @@ function crearTarjeta(pelicula) {
   return item;
 }
 
+function crearResultado(pelicula) {
+  const item = crearTarjeta(pelicula);
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton boton-secundario boton-vista";
+  boton.dataset.pelicula = String(pelicula?.id);
+  boton.dataset.titulo = textoTitulo(pelicula?.titulo);
+  boton.addEventListener("click", () => {
+    if (boton.getAttribute("aria-disabled") !== "true") panelRecomendaciones.anadir(pelicula);
+  });
+  item.append(boton);
+  return item;
+}
+
+// Refleja en los resultados qué películas ya están entre las tres últimas vistas.
+function actualizarBotonesVistas() {
+  for (const boton of listaPeliculas.querySelectorAll(".boton-vista")) {
+    const elegida = panelRecomendaciones.contiene(Number(boton.dataset.pelicula));
+    // aria-disabled conserva el foco del teclado tras pulsar.
+    boton.setAttribute("aria-disabled", String(elegida));
+    boton.textContent = elegida ? "Entre tus últimas vistas" : "La he visto";
+    boton.setAttribute("aria-label", `${boton.textContent}: ${boton.dataset.titulo}`);
+  }
+}
+
 function renderizarResultados() {
   const busqueda = estadoCatalogoUI.busqueda;
 
@@ -640,8 +681,9 @@ function renderizarResultados() {
   }
 
   for (const pelicula of busqueda.peliculas) {
-    listaPeliculas.append(crearTarjeta(pelicula));
+    listaPeliculas.append(crearResultado(pelicula));
   }
+  actualizarBotonesVistas();
 
   resumenResultados.textContent = textoResumenResultados(busqueda);
   paginaActual.textContent = textoPaginaActual(

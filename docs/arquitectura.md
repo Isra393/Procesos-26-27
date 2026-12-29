@@ -30,7 +30,8 @@ CORS.
 ## Datos y migraciones
 
 Las migraciones reales de esta rama son `sql/001-usuarios.sql` a
-`sql/006-preferencias-plataformas.sql` y `sql/008-recuperacion-password.sql`.
+`sql/006-preferencias-plataformas.sql`, `sql/008-recuperacion-password.sql` y
+`sql/009-peliculas-recientes.sql` (Sprint 4, sin aplicar aún en Cloud SQL).
 No existe `007` en esta rama.
 
 | Migración | Objeto observable |
@@ -42,6 +43,7 @@ No existe `007` en esta rama.
 | 005 | Índices únicos de correo e identidad Google para cuentas vigentes. |
 | 006 | Tabla `preferencias_plataformas` por cuenta y región `ES`. |
 | 008 | Tabla `recuperaciones_password`, token y caducidad. |
+| 009 | Tabla `peliculas_recientes`, tres posiciones por cuenta. |
 
 El CI aplica exactamente esas migraciones antes de ejecutar las pruebas con
 PostgreSQL. La convergencia del esquema en Cloud SQL no se deduce del

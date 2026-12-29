@@ -3,6 +3,8 @@ import { PreferenciasPlataformasPostgres } from "./preferencias-plataformas-post
 import { crearServicioBusqueda } from "./busqueda-peliculas.js";
 import { crearServicioDetalle } from "./detalle-pelicula.js";
 import { crearServicioDisponibilidad } from "./disponibilidad-pelicula.js";
+import { PeliculasRecientesPostgres } from "./peliculas-recientes-postgres.js";
+import { crearServicioRecomendaciones } from "./recomendador.js";
 import { crearCatalogoTMDB } from "./catalogo-tmdb.js";
 import { crearCorreo } from "./correo.js";
 import { Confirmaciones } from "./confirmaciones.js";
@@ -33,6 +35,7 @@ try {
   await pool.query("SELECT id FROM limite_correo LIMIT 0");
   await pool.query("SELECT usuario_id, region, proveedor_id FROM preferencias_plataformas LIMIT 0");
   await pool.query("SELECT usuario_id, token_hash FROM recuperaciones_password LIMIT 0");
+  await pool.query("SELECT usuario_id, posicion, pelicula_id FROM peliculas_recientes LIMIT 0");
   const correo = crearCorreo();
   const confirmaciones = new Confirmaciones({ repositorio: new ConfirmacionesPostgres(pool),
     correo, urlPublica: correo.urlPublica, registrarActividad });
@@ -52,8 +55,12 @@ const preferencias = new PreferenciasPlataformasPostgres(pool);
   const disponibilidad = adaptadorTmdb
     ? crearServicioDisponibilidad(adaptadorTmdb, preferencias)
     : null;
+  const recientes = new PeliculasRecientesPostgres(pool);
+  const recomendaciones = adaptadorTmdb
+    ? crearServicioRecomendaciones({ adaptador: adaptadorTmdb, detalle, disponibilidad, preferencias, recientes })
+    : null;
   const aplicacion = crearAplicacion({ datos, confirmaciones, recuperaciones, registrarActividad, google: crearGoogleOAuth(),
-    sesiones: new SesionesPostgres(pool), intentosOAuth: new IntentosOAuthPostgres(pool), catalogo, detalle, disponibilidad, plataformas, preferencias });
+    sesiones: new SesionesPostgres(pool), intentosOAuth: new IntentosOAuthPostgres(pool), catalogo, detalle, disponibilidad, plataformas, preferencias, recientes, recomendaciones });
   servidor = aplicacion.servidor;
 
   const puerto = Number(process.env.PORT || 3000);

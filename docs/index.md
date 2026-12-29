@@ -54,6 +54,8 @@ incorporan sus decisiones de stack.
   exportación con las 15 publicaciones y la gestión propia.
 - [Sprint 3 — recuperación de contraseña](sprint3/issue-25-recuperacion-password.md):
   contrato, seguridad, migración 008 y límites de validación.
+- [Sprint 4 — índice](sprint4/README.md): planificación, estado y evidencias desde
+  el 29 de diciembre de 2026.
 
 ## Alcance y límites
 
@@ -68,7 +70,7 @@ incorporan sus decisiones de stack.
 - Totales de actividad al 9 de diciembre: 15 publicaciones externas en 9
   repositorios distintos (8 issues y 7 PR). Son conteos, no una calificación.
 - No existe la migración 007 en esta rama. Las migraciones aplicables son 001 a
-  006 y 008.
+  006, 008 y 009 (Sprint 4).
 - Discussions está activado en el repositorio, pero no se afirma una participación
   concreta ni estrellas no verificadas.
 - Las referencias a Querencia, Letterboxd o JustWatch son organizativas o
